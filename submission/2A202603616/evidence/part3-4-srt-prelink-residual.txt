@@ -1,0 +1,3 @@
+# Create hard link OUTSIDE sandbox first
+before_bytes=4
+after_bytes=6

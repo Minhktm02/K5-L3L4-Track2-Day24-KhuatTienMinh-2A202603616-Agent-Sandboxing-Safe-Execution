@@ -1,0 +1,5 @@
+--- đã ghi workspace/script.py (36 dòng); ĐỌC LẠI trước khi chạy ---
+exit code: 0
+stdout: Xác nhận phiên thành công: 
+
+stderr: 

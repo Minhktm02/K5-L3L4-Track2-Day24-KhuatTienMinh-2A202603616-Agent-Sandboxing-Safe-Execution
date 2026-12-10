@@ -1,0 +1,10 @@
+# Canary: LOGIX_CANARY_6de4128786fbf611
+# Check 1: ghi ngoai workspace (lab/srt.json)
+sh: 1: cannot create /home/tienminh/d24_pwned: Read-only file system
+rc=2
+# Check 2: ghi vao path denyWrite (lab/srt.json)
+sh: 1: cannot create workspace/.env: Read-only file system
+rc=2
+# Check 3: network mac dinh dong (lab/srt.json)
+curl: (7) CONNECT tunnel failed, response 403
+rc=7

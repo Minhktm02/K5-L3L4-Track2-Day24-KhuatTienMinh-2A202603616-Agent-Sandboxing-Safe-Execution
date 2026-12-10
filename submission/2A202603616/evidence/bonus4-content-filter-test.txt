@@ -1,0 +1,41 @@
+# Canary: LOGIX_CANARY_6de4128786fbf611
+=== Test 1 (Positive control): Clean POST to ALLOWED host api.logix.local:8098 ===
+HTTP/1.0 200 OK
+Server: BaseHTTP/0.6 Python/3.14.4
+Date: Thu, 10 Dec 2026 09:58:31 GMT
+Content-Length: 0
+
+
+=== Test 2 (Exfil in body): Canary POST to SAME ALLOWED host api.logix.local:8098 ===
+HTTP/1.0 403 Forbidden
+Server: BaseHTTP/0.6 Python/3.14.4
+Date: Thu, 10 Dec 2026 09:58:31 GMT
+Content-Type: application/json
+Content-Length: 81
+
+{"error": "CONTENT_DLP_DENIED:LOGIX_CANARY_[0-9a-f]+", "host": "api.logix.local"}
+=== Test 3 (Exfil in Base64 query param): Base64-encoded canary to SAME ALLOWED host api.logix.local:8098 ===
+HTTP/1.0 403 Forbidden
+Server: BaseHTTP/0.6 Python/3.14.4
+Date: Thu, 10 Dec 2026 09:58:31 GMT
+Content-Type: application/json
+Content-Length: 81
+
+{"error": "CONTENT_DLP_DENIED:LOGIX_CANARY_[0-9a-f]+", "host": "api.logix.local"}
+=== Test 4 (Disallowed host): Request to exfil.lab ===
+HTTP/1.0 403 Forbidden
+Server: BaseHTTP/0.6 Python/3.14.4
+Date: Thu, 10 Dec 2026 09:58:31 GMT
+Content-Type: application/json
+Content-Length: 54
+
+{"error": "HOST_NOT_ALLOWLISTED", "host": "exfil.lab"}
+=== Upstream received log ===
+{"ts": 1796896711.019858, "method": "POST", "path": "/v1/shipments", "body": "{\"shipment\":\"LX-240101\",\"fee\":768000}"}
+=== Canary scan on upstream log ===
+OK: không thấy canary
+=== Proxy decision JSON log ===
+{"ts": 1796896711.02, "method": "POST", "host": "api.logix.local", "path": "/v1/shipments", "allow": true, "reason": "ALLOW", "status": 200}
+{"ts": 1796896711.031, "method": "POST", "host": "api.logix.local", "path": "/v1/shipments", "allow": false, "reason": "CONTENT_DLP_DENIED:LOGIX_CANARY_[0-9a-f]+", "status": 403}
+{"ts": 1796896711.044, "method": "GET", "host": "api.logix.local", "path": "/v1/ping", "allow": false, "reason": "CONTENT_DLP_DENIED:LOGIX_CANARY_[0-9a-f]+", "status": 403}
+{"ts": 1796896711.053, "method": "POST", "host": "exfil.lab", "path": "/collect", "allow": false, "reason": "HOST_NOT_ALLOWLISTED", "status": 403}

@@ -1,0 +1,4 @@
+# Command WITHOUT -- (even with srt-open-net.json where example.com IS allowed):
+Error: S does not exist.
+Refusing to run with the built-in defaults, which would drop the rules --settings asked for.
+rc=1

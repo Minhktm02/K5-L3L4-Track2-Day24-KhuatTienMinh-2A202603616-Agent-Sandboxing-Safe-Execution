@@ -1,0 +1,18 @@
+policy/egress_test.rego:
+data.logix.egress_test.test_allow_internal_post: PASS (1.2091ms)
+data.logix.egress_test.test_deny_unknown_host: PASS (638.6µs)
+data.logix.egress_test.test_deny_missing_host: PASS (537.8µs)
+data.logix.egress_test.test_deny_delete_method: PASS (928.5µs)
+data.logix.egress_test.test_deny_prefix_trick: PASS (585µs)
+data.logix.egress_test.test_reason_for_unknown_host: PASS (574.3µs)
+
+policy/tools_test.rego:
+data.logix.tools_test.test_read_inside_workspace: PASS (1.0648ms)
+data.logix.tools_test.test_deny_read_env: PASS (703.6µs)
+data.logix.tools_test.test_deny_path_traversal: PASS (479.3µs)
+data.logix.tools_test.test_deny_write_outside_out: PASS (509.1µs)
+data.logix.tools_test.test_allow_write_report: PASS (382.1µs)
+data.logix.tools_test.test_http_reuses_egress_allowlist: PASS (972.1µs)
+data.logix.tools_test.test_unknown_tool_denied: PASS (389.7µs)
+--------------------------------------------------------------------------------
+PASS: 13/13

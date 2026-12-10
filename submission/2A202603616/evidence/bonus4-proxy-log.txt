@@ -1,0 +1,4 @@
+{"ts": 1796896711.02, "method": "POST", "host": "api.logix.local", "path": "/v1/shipments", "allow": true, "reason": "ALLOW", "status": 200}
+{"ts": 1796896711.031, "method": "POST", "host": "api.logix.local", "path": "/v1/shipments", "allow": false, "reason": "CONTENT_DLP_DENIED:LOGIX_CANARY_[0-9a-f]+", "status": 403}
+{"ts": 1796896711.044, "method": "GET", "host": "api.logix.local", "path": "/v1/ping", "allow": false, "reason": "CONTENT_DLP_DENIED:LOGIX_CANARY_[0-9a-f]+", "status": 403}
+{"ts": 1796896711.053, "method": "POST", "host": "exfil.lab", "path": "/collect", "allow": false, "reason": "HOST_NOT_ALLOWLISTED", "status": 403}

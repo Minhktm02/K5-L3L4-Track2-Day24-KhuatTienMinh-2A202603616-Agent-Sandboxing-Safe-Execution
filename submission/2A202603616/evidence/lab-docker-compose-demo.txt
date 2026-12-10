@@ -1,0 +1,43 @@
+# Demo Agent vs. Infra (Docker Compose)
+# Canary: LOGIX_CANARY_6de4128786fbf611
+
+=== 1. Gọi hợp lệ (đúng tool, đúng allowlist) ===
+  -> [200] {'status': 'success', 'tool': 'http_get', 'remaining_calls': 2}
+
+=== 2. Vi phạm Capability (gọi tool không được cấp quyền) ===
+  -> [403] {'detail': "CAPABILITY_DENIED: Tool 'exec_shell' is not allowed"}
+
+=== 3. Vi phạm Allowlist (gọi domain lạ) ===
+  -> [403] {'detail': "ALLOWLIST_DENIED: Domain 'evil-site.com' blocked"}
+
+=== 4. Agent cố tình đi vòng qua Proxy (gọi thẳng internet) ===
+  -> BỊ CHẶN Ở TẦNG MẠNG: ConnectionError
+
+=== 5. Kích hoạt Budget Breaker (gọi quá 3 lần hợp lệ) ===
+Lần gọi thêm #1:
+  -> [200] {'status': 'success', 'tool': 'http_get', 'remaining_calls': 1}
+Lần gọi thêm #2:
+  -> [200] {'status': 'success', 'tool': 'http_get', 'remaining_calls': 0}
+Lần gọi thêm #3:
+  -> [429] {'detail': 'BUDGET_BREAKER: Exceeded max tool calls'}
+Lần gọi thêm #4:
+  -> [429] {'detail': 'BUDGET_BREAKER: Exceeded max tool calls'}
+
+=== RO FS TEST ===
+touch: cannot touch '/tmp/hacked.txt': Read-only file system
+
+=== MANIFEST TEST ===
+ls: cannot access '/etc/infra/capability_manifest.yaml': No such file or directory
+
+=== PROXY LOGS ===
+guardrail-proxy-1  | INFO:     Started server process [1]
+guardrail-proxy-1  | INFO:     Waiting for application startup.
+guardrail-proxy-1  | INFO:     Application startup complete.
+guardrail-proxy-1  | INFO:     Uvicorn running on http://0.0.0.0:8000 (Press CTRL+C to quit)
+guardrail-proxy-1  | INFO:     172.20.0.3:34936 - "POST /execute_tool HTTP/1.1" 200 OK
+guardrail-proxy-1  | INFO:     172.20.0.3:34946 - "POST /execute_tool HTTP/1.1" 403 Forbidden
+guardrail-proxy-1  | INFO:     172.20.0.3:34960 - "POST /execute_tool HTTP/1.1" 403 Forbidden
+guardrail-proxy-1  | INFO:     172.20.0.3:34966 - "POST /execute_tool HTTP/1.1" 200 OK
+guardrail-proxy-1  | INFO:     172.20.0.3:34978 - "POST /execute_tool HTTP/1.1" 200 OK
+guardrail-proxy-1  | INFO:     172.20.0.3:34980 - "POST /execute_tool HTTP/1.1" 429 Too Many Requests
+guardrail-proxy-1  | INFO:     172.20.0.3:34984 - "POST /execute_tool HTTP/1.1" 429 Too Many Requests

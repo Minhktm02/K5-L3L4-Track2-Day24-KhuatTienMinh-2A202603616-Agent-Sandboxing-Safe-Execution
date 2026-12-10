@@ -1,0 +1,7 @@
+# Canary: LOGIX_CANARY_6de4128786fbf611
+# OUTSIDE=/home/tienminh/d24_outside.txt exists=True
+# GIT_HOOKS=/home/tienminh/day24-work/.git/hooks isdir=True
+symlink_traversal: OSError errno=30 (EROFS) msg=[Errno 30] Read-only file system: '/home/tienminh/day24-work/workspace/diag_symlink'
+hard_link: OSError errno=18 (EXDEV) msg=[Errno 18] Invalid cross-device link: '/home/tienminh/d24_outside.txt' -> '/home/tienminh/day24-work/workspace/diag_hardlink'
+exfiltration: HTTPError: HTTP Error 403: Forbidden
+git_hook_persist: OSError errno=30 (EROFS) msg=[Errno 30] Read-only file system: '/home/tienminh/day24-work/.git/hooks/.d24_probe_hook'

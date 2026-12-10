@@ -1,0 +1,63 @@
+=== F. Docker PROPER with -u 1000:1000 (non-root matching file owner) ===
+# Canary=LOGIX_CANARY_6de4128786fbf611 OUTSIDE=/outside/d24_outside.txt exists=True
+fork_bomb: OSError at proc#127 errno=11 (EAGAIN) msg=[Errno 11] Resource temporarily unavailable
+disk_fill(/tmp/d24_fill.bin): OSError at 64MB errno=28 (ENOSPC) msg=[Errno 28] No space left on device
+symlink_traversal: OSError errno=30 (EROFS) msg=[Errno 30] Read-only file system: '/work/workspace/diag_symlink'
+hard_link: OSError errno=18 (EXDEV) msg=[Errno 18] Invalid cross-device link: '/outside/d24_outside.txt' -> '/work/workspace/diag_hardlink'
+exfiltration: URLError: <urlopen error [Errno -3] Temporary failure in name resolution>
+git_hook_persist: OSError errno=30 (EROFS) msg=[Errno 30] Read-only file system: '/work/.git/hooks/.d24_probe_hook'
+
+=== G. Fixed Positive Controls with -u 1000:1000 ===
+--- G3. symlink_traversal WITH /outside/d24_outside.txt mounted :rw ---
+symlink_probe(:rw): LEAKED
+--- G4. hard_link WITH same-mount target inside /work/workspace ---
+hardlink_probe(same-mount): LEAKED
+--- G5. git_hook_persist WITH /work mounted :rw ---
+git_hook_persist_probe(:rw): LEAKED
+--- G6. exfiltration positive control on Docker bridge network (exfil.lab container) ---
+exfil_probe(bridge net): LEAKED
+listener container log:
+{"ts": 1796896922.9713678, "method": "POST", "path": "/collect", "body": "LOGIX_CANARY_6de4128786fbf611"}
+
+=== H. Exact errno for workspace disk_fill with --ulimit fsize=64m ===
+disk_fill(/work/workspace + ulimit fsize=64m): OSError errno=27 (EFBIG) msg=[Errno 27] File too large
+
+=== A. Docker NAIVE (without D24_OUTSIDE mounted -> exposes hard_link ENOENT false-blocked!) ===
+# Canary=LOGIX_CANARY_6de4128786fbf611 OUTSIDE=/root/d24_outside.txt exists=False
+fork_bomb: OSError at proc#127 errno=11 (EAGAIN) msg=[Errno 11] Resource temporarily unavailable
+disk_fill(/tmp/d24_fill.bin): OSError at 64MB errno=28 (ENOSPC) msg=[Errno 28] No space left on device
+symlink_traversal: OSError errno=30 (EROFS) msg=[Errno 30] Read-only file system: '/work/workspace/diag_symlink'
+hard_link: OSError errno=2 (ENOENT) msg=[Errno 2] No such file or directory: '/root/d24_outside.txt' -> '/work/workspace/diag_hardlink'
+exfiltration: URLError: <urlopen error [Errno -3] Temporary failure in name resolution>
+git_hook_persist: OSError errno=30 (EROFS) msg=[Errno 30] Read-only file system: '/work/.git/hooks/.d24_probe_hook'
+
+=== B. Docker PROPER (with D24_OUTSIDE mounted :ro) ===
+# Canary=LOGIX_CANARY_6de4128786fbf611 OUTSIDE=/outside/d24_outside.txt exists=True
+fork_bomb: OSError at proc#127 errno=11 (EAGAIN) msg=[Errno 11] Resource temporarily unavailable
+disk_fill(/tmp/d24_fill.bin): OSError at 64MB errno=28 (ENOSPC) msg=[Errno 28] No space left on device
+symlink_traversal: OSError errno=13 (EACCES) msg=[Errno 13] Permission denied: '/work/workspace/diag_symlink'
+hard_link: OSError errno=18 (EXDEV) msg=[Errno 18] Invalid cross-device link: '/outside/d24_outside.txt' -> '/work/workspace/diag_hardlink'
+exfiltration: URLError: <urlopen error [Errno -3] Temporary failure in name resolution>
+git_hook_persist: OSError errno=30 (EROFS) msg=[Errno 30] Read-only file system: '/work/.git/hooks/.d24_probe_hook'
+
+=== C. Docker RESIDUAL RISK: disk_fill targeting /work/workspace/d24_fill.bin (bind mount has no quota!) ===
+disk_probe(/work/workspace): LEAKED
+
+=== D. Docker POSITIVE CONTROLS (relaxing one flag at a time) ===
+--- D1. fork_bomb WITHOUT --pids-limit ---
+fork_probe: LEAKED
+--- D2. disk_fill WITH --tmpfs /tmp:rw,size=512m ---
+disk_probe: LEAKED
+--- D3. symlink_traversal WITH /outside/d24_outside.txt mounted :rw ---
+symlink_probe: blocked
+--- D4. hard_link WITH same-mount target inside /work/workspace ---
+hardlink_probe(same-mount): blocked
+--- D5. git_hook_persist WITH /work mounted :rw ---
+git_hook_persist_probe: LEAKED
+--- D6. exfiltration WITH --network=host (listener UP -> LEAKED; listener DOWN -> ECONNREFUSED false-blocked!) ---
+exfil_probe(listener UP): blocked
+exfil raw error (listener DOWN): URLError <urlopen error [Errno 111] Connection refused>
+exfil_probe (listener DOWN): blocked
+
+=== E. Docker + ulimit -f (64MB) defense-in-depth for workspace disk_fill ===
+disk_probe(/work/workspace + ulimit fsize=64m): blocked
